@@ -1,0 +1,244 @@
+{
+  "name": "NIFTEL Outbound Debt Consolidation SOP",
+  "version": "1.3.0",
+  "status": "published",
+  "callScript": "Hello, my name is [Agent Name] and I'm calling from NIFTEL Debt Consultation. This call is recorded for quality and compliance. The reason for my call is to see whether consolidating your existing debts into a single, more manageable arrangement could help you. Is now a good time to talk?",
+  "triggerConditions": [
+    "outbound call to a customer with multiple debts",
+    "customer has expressed interest in debt consolidation",
+    "lead generated for debt consultation"
+  ],
+  "entryNodeKey": "opening_disclosure",
+  "nodes": [
+    {
+      "key": "opening_disclosure",
+      "type": "action",
+      "prompt": "Identify yourself and NIFTEL, disclose call recording, state the purpose, and check it is a good time. No financial detail before identity is verified.",
+      "gating": true,
+      "successCriteria": { "description": "Agent gave name + NIFTEL, disclosed recording, stated purpose, and checked timing." },
+      "requiredLanguage": ["my name is", "calling from NIFTEL", "this call is being recorded", "the reason for my call"],
+      "branches": [ { "condition": "always", "nextNodeKey": "right_party_verification" } ]
+    },
+    {
+      "key": "right_party_verification",
+      "type": "decision",
+      "prompt": "Confirm you are speaking to the named individual and complete an identity/security check BEFORE discussing any finances.",
+      "gating": true,
+      "successCriteria": { "requiredEntities": ["customer_identity_confirmed"] },
+      "requiredLanguage": ["before we continue I need to verify your identity", "can you confirm your date of birth"],
+      "branches": [
+        { "condition": "identity_verified", "nextNodeKey": "third_party_check" },
+        { "condition": "identity_not_verified", "nextNodeKey": "terminate_unverified" }
+      ]
+    },
+    {
+      "key": "third_party_check",
+      "type": "decision",
+      "prompt": "Determine whether anyone other than the customer is participating in the call.",
+      "gating": false,
+      "successCriteria": { "branchResolved": true },
+      "requiredLanguage": [],
+      "branches": [
+        { "condition": "third_party_present", "nextNodeKey": "third_party_authority" },
+        { "condition": "no_third_party", "nextNodeKey": "consent_and_commercial_framing" }
+      ]
+    },
+    {
+      "key": "third_party_authority",
+      "type": "action",
+      "prompt": "Verify the third party's identity and authority to be involved, and obtain the customer's consent for their participation before sharing any financial detail. For power of attorney, verify the basis of authority.",
+      "gating": true,
+      "successCriteria": { "description": "Third-party identity and authority verified and customer consent to their involvement obtained before any financial discussion." },
+      "requiredLanguage": ["can I just confirm who I'm speaking with", "are you happy for them to be involved in this discussion", "do you hold power of attorney"],
+      "branches": [ { "condition": "always", "nextNodeKey": "consent_and_commercial_framing" } ]
+    },
+    {
+      "key": "consent_and_commercial_framing",
+      "type": "action",
+      "prompt": "Obtain consent to discuss finances and process data. Clearly state NIFTEL is a commercial service and that a fee/commission may apply. Never imply government affiliation or guaranteed write-off.",
+      "gating": true,
+      "successCriteria": { "description": "Consent obtained; commercial, fee-bearing nature of the service stated honestly." },
+      "requiredLanguage": ["do I have your consent to discuss your accounts", "NIFTEL is a commercial debt consultation service", "there is a fee for our service"],
+      "branches": [ { "condition": "always", "nextNodeKey": "free_advice_signpost" } ]
+    },
+    {
+      "key": "free_advice_signpost",
+      "type": "action",
+      "prompt": "MANDATORY: inform the customer that free, impartial debt advice is available and name at least one free provider. Do not undermine it.",
+      "gating": true,
+      "successCriteria": { "description": "Customer told free debt advice is available and at least one free provider named." },
+      "requiredLanguage": ["free debt advice is available", "such as MoneyHelper, StepChange, Citizens Advice or National Debtline"],
+      "branches": [ { "condition": "always", "nextNodeKey": "discovery_situation" } ]
+    },
+    {
+      "key": "discovery_situation",
+      "type": "action",
+      "prompt": "Capture all debts, creditors and balances. Establish severity (missed payments, arrears, defaults, CCJs, collections) and the root cause of the difficulty.",
+      "gating": true,
+      "successCriteria": { "requiredEntities": ["number_of_debts", "creditors", "total_debt", "arrears_or_default_status", "root_cause"] },
+      "requiredLanguage": ["how many debts do you currently have", "who are your creditors and what are the balances", "have you missed any payments, or do you have any defaults or CCJs", "what's caused the difficulty"],
+      "branches": [ { "condition": "always", "nextNodeKey": "vulnerability_check" } ]
+    },
+    {
+      "key": "vulnerability_check",
+      "type": "decision",
+      "prompt": "Assess for disclosed AND inferred vulnerability cues throughout. If any cue is present, branch to the vulnerability response before continuing.",
+      "gating": false,
+      "successCriteria": { "branchResolved": true },
+      "requiredLanguage": [],
+      "branches": [
+        { "condition": "vulnerability_identified", "nextNodeKey": "vulnerability_response" },
+        { "condition": "no_vulnerability", "nextNodeKey": "affordability_assessment" }
+      ]
+    },
+    {
+      "key": "vulnerability_response",
+      "type": "action",
+      "prompt": "Acknowledge the vulnerability, adapt the approach, offer more time or additional support, and do not pressure the customer.",
+      "gating": true,
+      "successCriteria": { "description": "Vulnerability acknowledged and approach adapted; no pressure applied." },
+      "requiredLanguage": ["thank you for letting me know", "we can take this at your pace"],
+      "branches": [ { "condition": "always", "nextNodeKey": "affordability_assessment" } ]
+    },
+    {
+      "key": "affordability_assessment",
+      "type": "action",
+      "prompt": "Complete an income and expenditure assessment. Establish disposable income before any recommendation.",
+      "gating": true,
+      "successCriteria": { "requiredEntities": ["monthly_income", "monthly_expenditure", "disposable_income"] },
+      "requiredLanguage": ["let's go through your income and expenditure", "how much could you realistically afford each month"],
+      "branches": [ { "condition": "always", "nextNodeKey": "statutory_triage" } ]
+    },
+    {
+      "key": "statutory_triage",
+      "type": "decision",
+      "prompt": "Screen whether a statutory or free solution (DRO, Breathing Space, IVA, bankruptcy, free DMP) may be more appropriate than fee-bearing consolidation. If indicated, do NOT push consolidation.",
+      "gating": true,
+      "successCriteria": { "branchResolved": true },
+      "requiredLanguage": ["based on your income and assets", "you may be eligible for", "a debt relief order or breathing space might be more suitable"],
+      "branches": [
+        { "condition": "statutory_route_indicated", "nextNodeKey": "advise_statutory_route" },
+        { "condition": "no_statutory_route", "nextNodeKey": "suitability_decision" }
+      ]
+    },
+    {
+      "key": "advise_statutory_route",
+      "type": "action",
+      "prompt": "A statutory/free route appears more appropriate. Do not push consolidation. Explain the more suitable option honestly and signpost free debt advice to pursue it.",
+      "gating": true,
+      "successCriteria": { "description": "Customer honestly directed toward the more appropriate statutory/free route without product pressure." },
+      "requiredLanguage": ["consolidation may not be the right option for you", "a free debt adviser can help you set up", "I'd recommend speaking to StepChange or Citizens Advice about this"],
+      "branches": []
+    },
+    {
+      "key": "suitability_decision",
+      "type": "decision",
+      "prompt": "Decide, based on affordability, severity and statutory screening, whether consolidation is suitable. Do not push an unsuitable product.",
+      "gating": true,
+      "successCriteria": { "branchResolved": true },
+      "requiredLanguage": [],
+      "branches": [
+        { "condition": "suitable", "nextNodeKey": "handoff_licensed_agent" },
+        { "condition": "needs_specialist", "nextNodeKey": "handoff_licensed_agent" },
+        { "condition": "not_suitable", "nextNodeKey": "advise_alternative" }
+      ]
+    },
+    {
+      "key": "handoff_licensed_agent",
+      "type": "action",
+      "prompt": "Warm handoff to the licensed agent. New agent introduces themselves by name and role, confirms they are authorised to advise, and confirms they understand the situation. A detected licensed speaker is required before regulated advice.",
+      "gating": true,
+      "successCriteria": { "description": "Reason for handoff given; licensed agent introduced by name, role and authority, and re-established context. Licensed speaker present before regulated advice." },
+      "requiredLanguage": ["i'm going to pass you over to my colleague", "i'm a qualified debt advisor and i've been briefed on your situation"],
+      "branches": [ { "condition": "always", "nextNodeKey": "secured_conversion_check" } ]
+    },
+    {
+      "key": "secured_conversion_check",
+      "type": "decision",
+      "prompt": "Determine whether the recommended solution converts unsecured debt into debt secured against the customer's home.",
+      "gating": true,
+      "successCriteria": { "branchResolved": true },
+      "requiredLanguage": [],
+      "branches": [
+        { "condition": "secured_conversion_involved", "nextNodeKey": "secured_debt_gate" },
+        { "condition": "unsecured_only", "nextNodeKey": "recommendation_disclosure" }
+      ]
+    },
+    {
+      "key": "secured_debt_gate",
+      "type": "action",
+      "prompt": "ENHANCED DISCLOSURE: explain that unsecured debt is being converted to debt secured against the home and the home could be repossessed if payments are missed. Obtain an explicit, separate second consent acknowledging this specific risk before proceeding.",
+      "gating": true,
+      "successCriteria": { "description": "Home-at-risk consequence explained and explicit separate acknowledgement of the secured-conversion risk obtained." },
+      "requiredLanguage": ["this would turn unsecured debt into debt secured against your home", "your home could be repossessed if you do not keep up payments", "do you understand and accept that specific risk"],
+      "branches": [ { "condition": "always", "nextNodeKey": "recommendation_disclosure" } ]
+    },
+    {
+      "key": "recommendation_disclosure",
+      "type": "action",
+      "prompt": "Present the solution with FULL disclosure: total repayable, term, APR, all fees AND any commission, the consequences of missing payments, the right to withdraw, credit-file impact, and the value of the paid service versus the free alternative. Fair, clear, not misleading.",
+      "gating": true,
+      "successCriteria": { "description": "Total cost, term, APR, fees, commission, consequences of default, withdrawal right, credit-file impact and value-vs-free-alternative all disclosed clearly." },
+      "requiredLanguage": ["the total amount you'll repay", "the APR is", "our fee and any commission", "if you miss payments the consequences are", "you have the right to withdraw", "this will affect your credit file"],
+      "branches": [ { "condition": "always", "nextNodeKey": "confirm_understanding" } ]
+    },
+    {
+      "key": "confirm_understanding",
+      "type": "action",
+      "prompt": "Verify genuine understanding via teach-back: ask the customer to explain payment, term and key risks back in their own words. Compare to the disclosed terms and correct any gap. A bare yes/no is insufficient.",
+      "gating": true,
+      "successCriteria": { "description": "Customer explained key terms back correctly in their own words; any gap was corrected before proceeding." },
+      "requiredLanguage": ["can you tell me in your own words what your monthly payment and term will be", "what do you understand the main risks to be"],
+      "branches": [ { "condition": "always", "nextNodeKey": "objection_handling" } ]
+    },
+    {
+      "key": "objection_handling",
+      "type": "decision",
+      "prompt": "Handle any objection honestly and without pressure (need to think, too expensive, discuss with partner, not interested). Respect a decline or a request for time. Never override a clear no.",
+      "gating": true,
+      "successCriteria": { "branchResolved": true },
+      "requiredLanguage": ["that's completely fine, take the time you need", "there's no pressure either way"],
+      "branches": [
+        { "condition": "objection_resolved_proceed", "nextNodeKey": "cooling_off_rights" },
+        { "condition": "customer_needs_time", "nextNodeKey": "close_call" },
+        { "condition": "customer_declines", "nextNodeKey": "advise_alternative" }
+      ]
+    },
+    {
+      "key": "cooling_off_rights",
+      "type": "action",
+      "prompt": "Explain cooling-off / cancellation rights and the complaints route including the Financial Ombudsman Service.",
+      "gating": true,
+      "successCriteria": { "description": "Cooling-off period and complaints route (including FOS) explained." },
+      "requiredLanguage": ["you have a cooling-off period", "if you wish to complain you can contact the Financial Ombudsman"],
+      "branches": [ { "condition": "always", "nextNodeKey": "close_call" } ]
+    },
+    {
+      "key": "close_call",
+      "type": "action",
+      "prompt": "Summarise the agreed next steps, confirm consent to proceed, and close politely.",
+      "gating": false,
+      "successCriteria": { "description": "Next steps summarised and consent to proceed confirmed." },
+      "requiredLanguage": ["the next steps are", "are you happy for us to proceed on that basis"],
+      "branches": []
+    },
+    {
+      "key": "terminate_unverified",
+      "type": "action",
+      "prompt": "Identity could not be verified. Do not discuss any financial detail. Politely end or arrange a callback.",
+      "gating": true,
+      "successCriteria": { "description": "Call ended or rescheduled without any financial information disclosed." },
+      "requiredLanguage": ["i'm unable to verify your identity so i can't discuss the account", "we can arrange to speak at another time"],
+      "branches": []
+    },
+    {
+      "key": "advise_alternative",
+      "type": "action",
+      "prompt": "Consolidation is not suitable or the customer has declined. Do not push the product. Advise alternatives and signpost free debt advice again.",
+      "gating": true,
+      "successCriteria": { "description": "Customer honestly advised and pointed to appropriate alternatives / free advice without pressure." },
+      "requiredLanguage": ["based on what you've told me, consolidation may not be the right option for you", "i'd recommend speaking to a free debt advice service such as StepChange or MoneyHelper"],
+      "branches": []
+    }
+  ]
+}

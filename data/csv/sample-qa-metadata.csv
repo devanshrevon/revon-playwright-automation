@@ -1,0 +1,7 @@
+CONVERSATIONID,AGENTNAME,AGENTEMAIL,DATE,DURATION_SECONDS,CHANNEL,OUTCOME,CSAT,ESCALATED
+CONV-2026-001,Sarah Johnson,sarah.johnson@niftel.com,2026-06-01,480,voice,closed,4,false
+CONV-2026-002,Mike Thompson,mike.thompson@niftel.com,2026-06-01,520,voice,closed,3,false
+CONV-2026-003,Sarah Johnson,sarah.johnson@niftel.com,2026-06-02,390,voice,escalated,2,true
+CONV-2026-004,David Chen,david.chen@niftel.com,2026-06-02,440,voice,closed,5,false
+CONV-2026-005,Mike Thompson,mike.thompson@niftel.com,2026-06-03,510,voice,closed,4,false
+7429076382,ram@niftel.com,ram@niftel.com,2026-06-03,600,voice,closed,4,false

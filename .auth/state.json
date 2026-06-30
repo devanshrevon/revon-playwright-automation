@@ -1,0 +1,14 @@
+{
+  "cookies": [],
+  "origins": [
+    {
+      "origin": "https://v10-frontend-v10.up.railway.app",
+      "localStorage": [
+        {
+          "name": "revon.creds",
+          "value": "{\"baseUrl\":\"https://revon-coach-v10.up.railway.app/v1\",\"apiKey\":\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIyY2IxYmJjYy1jOTM0LTQzNzYtODMwOS04NDhjMDY0NzQ5MDIiLCJvcmciOiI2ZjYyY2EyMC02MmIyLTQyYjQtOGRlNS1jOTM5YmQ4MmRjOTYiLCJ0ZWFtIjoiNzYwMTRiOGUtMWRlOS00YTdkLWI1NGEtOGRkN2RjYzU0NzMzIiwiaWF0IjoxNzgyODMyNTk0LCJleHAiOjE3ODM0MzczOTR9.GqDhn0ZcX3WJ4_pqbB9E89qLsKxVEieBWOksgo1C8mQ\",\"teamId\":\"76014b8e-1de9-4a7d-b54a-8dd7dcc54733\"}"
+        }
+      ]
+    }
+  ]
+}

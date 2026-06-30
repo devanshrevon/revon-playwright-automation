@@ -1,0 +1,33 @@
+{
+  "name": "revon-qa-automation",
+  "version": "1.0.0",
+  "description": "Production-quality QA automation framework for RevOn Platform v1.0 - Happy Path Functional Testing",
+  "private": true,
+  "scripts": {
+    "discover": "npx ts-node --project tsconfig.json discovery/discover.ts",
+    "test": "playwright test",
+    "test:auth": "playwright test tests/auth",
+    "test:dashboard": "playwright test tests/dashboard",
+    "test:agents": "playwright test tests/agents",
+    "test:cohorts": "playwright test tests/cohorts",
+    "test:knowledge": "playwright test tests/knowledge",
+    "test:scorecards": "playwright test tests/scorecards",
+    "test:monitoring": "playwright test tests/monitoring",
+    "test:qa-analytics": "playwright test tests/qa-analytics",
+    "test:simulator": "playwright test tests/simulator",
+    "test:chat": "playwright test tests/chat",
+    "test:assessments": "playwright test tests/assessments",
+    "test:reports": "playwright test tests/reports",
+    "test:api-keys": "playwright test tests/api-keys",
+    "test:e2e": "playwright test tests/e2e",
+    "test:priority1": "playwright test tests/auth tests/dashboard tests/agents tests/cohorts tests/knowledge tests/scorecards tests/monitoring",
+    "report": "playwright show-report reports/html"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.45.0",
+    "@types/node": "^20.14.0",
+    "typescript": "^5.4.0",
+    "ts-node": "^10.9.0",
+    "dotenv": "^16.4.0"
+  }
+}
